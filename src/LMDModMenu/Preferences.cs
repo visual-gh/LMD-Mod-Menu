@@ -182,11 +182,19 @@ internal sealed class ModSettings
             KeyCode.Comma, KeyCode.Period, KeyCode.Slash, KeyCode.Backslash, KeyCode.None,
         }).ToArray();
 
-    /// <summary>The list, plus the current and shipped keys if they aren't in it, so the row shows what the cfg holds.</summary>
-    public static KeyCode[] KeysWith(KeyCode current, KeyCode shipped) => Keys.Concat(new[] { current, shipped }).Distinct().ToArray();
+    /// <summary>Controller buttons in the order Unity numbers them on an Xbox controller.</summary>
+    public static readonly KeyCode[] PadButtons = Enumerable.Range(0, 10).Select(i => KeyCode.JoystickButton0 + i).ToArray();
+    private static readonly string[] PadButtonNames = { "A", "B", "X", "Y", "LB", "RB", "Back", "Start", "LS", "RS" };
+
+    /// <summary>The list, plus the current and shipped keys if they aren't in it, so the row shows what the cfg holds. Controller keys list the buttons.</summary>
+    public static KeyCode[] KeysWith(KeyCode current, KeyCode shipped) =>
+        (IsPadButton(shipped) ? PadButtons : Keys).Concat(new[] { current, shipped }).Distinct().ToArray();
+
+    public static bool IsPadButton(KeyCode key) => key >= KeyCode.JoystickButton0 && key <= KeyCode.JoystickButton19;
 
     public static string KeyName(KeyCode key) => key switch
     {
+        >= KeyCode.JoystickButton0 and <= KeyCode.JoystickButton9 => PadButtonNames[key - KeyCode.JoystickButton0],
         >= KeyCode.Alpha0 and <= KeyCode.Alpha9 => ((int)(key - KeyCode.Alpha0)).ToString(CultureInfo.InvariantCulture),
         >= KeyCode.Keypad0 and <= KeyCode.Keypad9 => "Num " + (int)(key - KeyCode.Keypad0),
         _ => Words(key.ToString()),
